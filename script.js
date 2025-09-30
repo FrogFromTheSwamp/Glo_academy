@@ -1,19 +1,40 @@
-let title = 'Project';
-let screens = 'Простые, сложные, интеравктивные';
-let screenPrice = 10;
+'use strict';
+let title = prompt('Как называется проект?');
+let screens = prompt('Какие типы экранов нужно разработать?');
+let screenPrice = +prompt('Сколько будет стоить данная работа?');
 let rollback = 99;
 let fullPrice = 60000;
-let adaptive = true;
+let adaptive = prompt('Нужен ли адаптив на сайте?');
 
-console.log(typeof title);
-console.log(typeof fullPrice);
-console.log(typeof adaptive);
+let additionalServices01 = !!prompt('Нужна ли дополнительная услуга?');
+let additionalServices01Price = +prompt('Стоимость первой услуги?');
+let additionalServices02 = !!prompt('Нужна ли дополнительная услуга?');
+let additionalServices02Price = +prompt('Стоимость второй услуги?');
 
-console.log(screens.length);
+if (additionalServices01 && additionalServices02) {
+    fullPrice = screenPrice + additionalServices01Price + additionalServices02Price;
+} else if (additionalServices01) {
+    fullPrice = screenPrice + additionalServices01Price;
+} else if (additionalServices02) {
+    fullPrice = screenPrice + additionalServices02Price;
+} else {
+    fullPrice = screenPrice;
+}
 
-console.log(`Стоимость верстки экранов ${screenPrice} рублей`);
-console.log(`Стоимость разработки сайта ${fullPrice} рублей`);
+let servicePercentPrice = Math.ceil(fullPrice - (fullPrice * (rollback/100)));
+console.log(servicePercentPrice);
 
-console.log(screens.toLowerCase().split(', '));
-
-console.log(fullPrice * (rollback/100));
+switch (true) {
+    case (fullPrice >= 30000):
+        console.log("Скидка 10%");
+        break
+    case (fullPrice >= 15000 && fullPrice < 30000):
+        console.log("Скидка 5%");
+        break
+    case (fullPrice < 15000 && fullPrice > 0):
+        console.log("Скидка не предусмотрена");
+        break
+    case fullPrice <= 0:
+        console.log('Что то пошло не так');
+        break
+}
