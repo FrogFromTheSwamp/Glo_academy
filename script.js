@@ -1,40 +1,74 @@
 'use strict';
+
+// _______________ Блок объявления переменных __________________________
+
 let title = prompt('Как называется проект?');
 let screens = prompt('Какие типы экранов нужно разработать?');
 let screenPrice = +prompt('Сколько будет стоить данная работа?');
 let rollback = 99;
 let fullPrice = 60000;
-let adaptive = prompt('Нужен ли адаптив на сайте?');
+let adaptive = !!prompt('Нужен ли адаптив на сайте?');
 
 let additionalServices01 = !!prompt('Нужна ли дополнительная услуга?');
 let additionalServices01Price = +prompt('Стоимость первой услуги?');
 let additionalServices02 = !!prompt('Нужна ли дополнительная услуга?');
 let additionalServices02Price = +prompt('Стоимость второй услуги?');
 
-if (additionalServices01 && additionalServices02) {
-    fullPrice = screenPrice + additionalServices01Price + additionalServices02Price;
-} else if (additionalServices01) {
-    fullPrice = screenPrice + additionalServices01Price;
-} else if (additionalServices02) {
-    fullPrice = screenPrice + additionalServices02Price;
-} else {
-    fullPrice = screenPrice;
+let allServicesPrice;
+let servicePercentPrice;
+
+// _____________________ Блок описания функций ______________________________
+
+const getAllServicePrices = function (servicePrice01 = 0, servicePrice02 = 0) {
+    return servicePrice01 + servicePrice02
 }
 
-let servicePercentPrice = Math.ceil(fullPrice - (fullPrice * (rollback/100)));
+function getFullPrice(screenPrice, allServicesPrice) {
+    return screenPrice + allServicesPrice
+}
+
+function getTitle(str) {
+    str = str.trimStart();
+    return str[0].toUpperCase() + str.slice(1).toLowerCase()
+}
+
+function getServicePercentPrices(fullPrice, rollback) {
+    return Math.ceil(fullPrice - (fullPrice * (rollback/100)));
+}
+
+function getSales(fullPrice) {
+    if (fullPrice >= 30000) {
+        return 'Скидка 10%'
+    } else if (fullPrice >= 15000 && fullPrice < 30000) {
+        return "Скидка 5%"
+    } else if (fullPrice < 15000 && fullPrice > 0) {
+        return 'Скидка не предусмотрена'
+    } else {
+        return 'Что то пошло не так'
+    }
+}
+
+function showTypeOf(variable) {
+    return `${variable} ${typeof(variable)}`
+}
+
+// __________________________ Функциональный блок __________________________
+
+allServicesPrice = getAllServicePrices(additionalServices01Price, additionalServices02Price)
+fullPrice = getFullPrice(screenPrice, allServicesPrice);
+title = getTitle(title);
+servicePercentPrice = getServicePercentPrices(fullPrice, rollback);
+
+// ______________________ Мусорный блок _________________________
+
+console.log(showTypeOf(title));
+console.log(showTypeOf(screens));
+console.log(showTypeOf(screenPrice));
+console.log(showTypeOf(adaptive));
+
+console.log(screens)
+
+console.log(allServicesPrice);
+console.log(fullPrice);
 console.log(servicePercentPrice);
-
-switch (true) {
-    case (fullPrice >= 30000):
-        console.log("Скидка 10%");
-        break
-    case (fullPrice >= 15000 && fullPrice < 30000):
-        console.log("Скидка 5%");
-        break
-    case (fullPrice < 15000 && fullPrice > 0):
-        console.log("Скидка не предусмотрена");
-        break
-    case fullPrice <= 0:
-        console.log('Что то пошло не так');
-        break
-}
+console.log(getSales(fullPrice));
