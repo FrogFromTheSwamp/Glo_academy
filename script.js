@@ -2,25 +2,44 @@
 
 // _______________ Блок объявления переменных __________________________
 
-let title = prompt('Как называется проект?');
-let screens = prompt('Какие типы экранов нужно разработать?');
-let screenPrice = +prompt('Сколько будет стоить данная работа?');
+let title;
+let screens;
+let screenPrice;
 let rollback = 99;
-let fullPrice = 60000;
-let adaptive = !!prompt('Нужен ли адаптив на сайте?');
+let fullPrice;
+let adaptive;
 
-let additionalServices01 = !!prompt('Нужна ли дополнительная услуга?');
-let additionalServices01Price = +prompt('Стоимость первой услуги?');
-let additionalServices02 = !!prompt('Нужна ли дополнительная услуга?');
-let additionalServices02Price = +prompt('Стоимость второй услуги?');
+let additionalServices;
+let additionalServicesPrice = 0;
 
-let allServicesPrice;
+let allServicesPrice = 0;
 let servicePercentPrice;
 
 // _____________________ Блок описания функций ______________________________
+const isNumber = function(num) {
+    return !isNaN(num) && isFinite(num)
+}
 
-const getAllServicePrices = function (servicePrice01 = 0, servicePrice02 = 0) {
-    return servicePrice01 + servicePrice02
+const asking = function () {
+    title = prompt('Как называется проект?', 'Project Title');
+    screens = prompt('Какие типы экранов нужно разработать?', 'Mobile');
+    do {
+        screenPrice = +prompt('Сколько будет стоить данная работа?', 20000);
+    } while (!isNumber(screenPrice));
+    adaptive = !!prompt('Нужен ли адаптив на сайте?', 'true');
+}
+
+const getAllServicePrices = function () {
+    for (let i = 1; i < 3; i++) {
+        additionalServices = !!prompt('Нужна ли дополнительная услуга?', 'true');
+        if (additionalServices) {
+            do {
+                additionalServicesPrice = +prompt('Стоимость услуги?');
+            } while(!isNumber(additionalServicesPrice));
+            allServicesPrice += additionalServicesPrice
+        }
+    }
+    return allServicesPrice
 }
 
 function getFullPrice(screenPrice, allServicesPrice) {
@@ -54,7 +73,8 @@ function showTypeOf(variable) {
 
 // __________________________ Функциональный блок __________________________
 
-allServicesPrice = getAllServicePrices(additionalServices01Price, additionalServices02Price)
+asking();
+allServicesPrice = getAllServicePrices()
 fullPrice = getFullPrice(screenPrice, allServicesPrice);
 title = getTitle(title);
 servicePercentPrice = getServicePercentPrices(fullPrice, rollback);
