@@ -6,46 +6,73 @@
 
 const appData = {
     title: " ",
-    screens: "Mobile",
+    screens: [],
     screenPrice: 0,
     rollback: 10, 
     fullPrice: 0,
     adaptive: true,
-    additionalServices: true,
+    services: {},
     additionalServicesPrice: 0,
     allServicesPrice: 0,
     servicePercentPrice: 0,
 
     start: function() {
         this.asking();
-        console.log(this.getAllServicePrices());
-        console.log(this.getFullPrice());
-        console.log(this.getServicePercentPrices());
+        this.addPrices();
+        this.getFullPrice();
+        this.getServicePercentPrices();
         console.log(this.getSales());
         this.logger();
     },
 
     asking: function() {
-        appData.title = prompt('Как называется проект?', 'Project Title');
-        appData.title = getTitle(appData.title);
-        appData.screens = prompt('Какие типы экранов нужно разработать?', 'Mobile');
         do {
-            appData.screenPrice = +prompt('Сколько будет стоить данная работа?', 20000);
-        } while (!isNumber(appData.screenPrice));
+            appData.title = prompt('Как называется проект?', 'Project Title');
+        } while (!isText(this.title));
+
+        appData.title = getTitle(appData.title);
         appData.adaptive = !!prompt('Нужен ли адаптив на сайте?', 'true');
+
+        for (let i = 1; i < 3; i++) {
+            let name;
+            let price = 0;
+
+            do {
+                name = prompt('Какие типы экранов нужно разработать?', 'Mobile');
+            } while (!isText(name));
+
+            do {
+                price = +prompt('Сколько будет стоить данная работа?', 20000);
+            } while (!isNumber(price));
+
+            appData.screens.push({id: i, name: name, price: price});
+        }
+
+        for (let i = 1; i < 3; i++) {
+            let name;
+            let price = 0;
+            
+            do {
+                name = prompt('Нужна ли дополнительная услуга?', 'Кроссбраузерность');
+            } while (!isText(name));
+
+            do {
+                price = +prompt('Сколько будет стоить данная услуга?', 800);
+            } while (!isNumber(price));
+
+            appData.services[`${name}${i}`] = price;        
+        }
     },
 
-    getAllServicePrices: function () {
-        for (let i = 1; i < 3; i++) {
-            appData.additionalServices = !!prompt('Нужна ли дополнительная услуга?', 'true');
-            if (appData.additionalServices) {
-                do {
-                    appData.additionalServicesPrice = +prompt('Стоимость услуги?');
-                } while(!isNumber(appData.additionalServicesPrice));
-                appData.allServicesPrice += appData.additionalServicesPrice
-            }
+    addPrices: function() {
+        appData.screenPrice = appData.screens.reduce(function(sum, i) {
+            return sum += i.price;
+        }, 0)
+        
+        appData.allServicesPrice = 0;
+        for (let key in appData.services) {
+            appData.allServicesPrice += appData.services[key]
         }
-        return appData.allServicesPrice
     },
 
     getFullPrice: function() {
@@ -54,6 +81,7 @@ const appData = {
     },
 
     getServicePercentPrices: function () {
+        appData.servicePercentPrice = Math.ceil(appData.fullPrice - (appData.fullPrice * (appData.rollback/100)));
         return Math.ceil(appData.fullPrice - (appData.fullPrice * (appData.rollback/100)));
     },
 
@@ -73,11 +101,17 @@ const appData = {
         for (let key in appData) {
             console.log(`${key}: ${appData[key]}`)
         }
+        console.log(this.screens)
     }
 }
 
 const isNumber = function(num) {
     return !isNaN(num) && isFinite(num)
+}
+
+const isText = function(str) {
+    str = str.trim();
+    return str.length > 0 && str.toLowerCase() !== str.toUpperCase();
 }
 
 function getTitle(str) {
@@ -89,5 +123,7 @@ function getTitle(str) {
 
 appData.start();
 
+
 // ______________________ Мусорный блок _________________________
 
+console.log(appData.services)
