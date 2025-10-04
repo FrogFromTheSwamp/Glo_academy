@@ -2,48 +2,82 @@
 
 // _______________ Блок объявления переменных __________________________
 
-let title;
-let screens;
-let screenPrice;
-let rollback = 99;
-let fullPrice;
-let adaptive;
-
-let additionalServices;
-let additionalServicesPrice = 0;
-
-let allServicesPrice = 0;
-let servicePercentPrice;
-
 // _____________________ Блок описания функций ______________________________
-const isNumber = function(num) {
-    return !isNaN(num) && isFinite(num)
-}
 
-const asking = function () {
-    title = prompt('Как называется проект?', 'Project Title');
-    screens = prompt('Какие типы экранов нужно разработать?', 'Mobile');
-    do {
-        screenPrice = +prompt('Сколько будет стоить данная работа?', 20000);
-    } while (!isNumber(screenPrice));
-    adaptive = !!prompt('Нужен ли адаптив на сайте?', 'true');
-}
+const appData = {
+    title: " ",
+    screens: "Mobile",
+    screenPrice: 0,
+    rollback: 10, 
+    fullPrice: 0,
+    adaptive: true,
+    additionalServices: true,
+    additionalServicesPrice: 0,
+    allServicesPrice: 0,
+    servicePercentPrice: 0,
 
-const getAllServicePrices = function () {
-    for (let i = 1; i < 3; i++) {
-        additionalServices = !!prompt('Нужна ли дополнительная услуга?', 'true');
-        if (additionalServices) {
-            do {
-                additionalServicesPrice = +prompt('Стоимость услуги?');
-            } while(!isNumber(additionalServicesPrice));
-            allServicesPrice += additionalServicesPrice
+    start: function() {
+        this.asking();
+        console.log(this.getAllServicePrices());
+        console.log(this.getFullPrice());
+        console.log(this.getServicePercentPrices());
+        console.log(this.getSales());
+        this.logger();
+    },
+
+    asking: function() {
+        appData.title = prompt('Как называется проект?', 'Project Title');
+        appData.title = getTitle(appData.title);
+        appData.screens = prompt('Какие типы экранов нужно разработать?', 'Mobile');
+        do {
+            appData.screenPrice = +prompt('Сколько будет стоить данная работа?', 20000);
+        } while (!isNumber(appData.screenPrice));
+        appData.adaptive = !!prompt('Нужен ли адаптив на сайте?', 'true');
+    },
+
+    getAllServicePrices: function () {
+        for (let i = 1; i < 3; i++) {
+            appData.additionalServices = !!prompt('Нужна ли дополнительная услуга?', 'true');
+            if (appData.additionalServices) {
+                do {
+                    appData.additionalServicesPrice = +prompt('Стоимость услуги?');
+                } while(!isNumber(appData.additionalServicesPrice));
+                appData.allServicesPrice += appData.additionalServicesPrice
+            }
+        }
+        return appData.allServicesPrice
+    },
+
+    getFullPrice: function() {
+        appData.fullPrice = appData.screenPrice + appData.allServicesPrice
+        return appData.fullPrice
+    },
+
+    getServicePercentPrices: function () {
+        return Math.ceil(appData.fullPrice - (appData.fullPrice * (appData.rollback/100)));
+    },
+
+    getSales: function () {
+        if (appData.fullPrice >= 30000) {
+            return 'Скидка 10%'
+        } else if (appData.fullPrice >= 15000 && appData.fullPrice < 30000) {
+            return "Скидка 5%"
+        } else if (appData.fullPrice < 15000 && appData.fullPrice > 0) {
+            return 'Скидка не предусмотрена'
+        } else {
+            return 'Что то пошло не так'
+        }
+    },
+
+    logger: function() {
+        for (let key in appData) {
+            console.log(`${key}: ${appData[key]}`)
         }
     }
-    return allServicesPrice
 }
 
-function getFullPrice(screenPrice, allServicesPrice) {
-    return screenPrice + allServicesPrice
+const isNumber = function(num) {
+    return !isNaN(num) && isFinite(num)
 }
 
 function getTitle(str) {
@@ -51,44 +85,9 @@ function getTitle(str) {
     return str[0].toUpperCase() + str.slice(1).toLowerCase()
 }
 
-function getServicePercentPrices(fullPrice, rollback) {
-    return Math.ceil(fullPrice - (fullPrice * (rollback/100)));
-}
-
-function getSales(fullPrice) {
-    if (fullPrice >= 30000) {
-        return 'Скидка 10%'
-    } else if (fullPrice >= 15000 && fullPrice < 30000) {
-        return "Скидка 5%"
-    } else if (fullPrice < 15000 && fullPrice > 0) {
-        return 'Скидка не предусмотрена'
-    } else {
-        return 'Что то пошло не так'
-    }
-}
-
-function showTypeOf(variable) {
-    return `${variable} ${typeof(variable)}`
-}
-
 // __________________________ Функциональный блок __________________________
 
-asking();
-allServicesPrice = getAllServicePrices()
-fullPrice = getFullPrice(screenPrice, allServicesPrice);
-title = getTitle(title);
-servicePercentPrice = getServicePercentPrices(fullPrice, rollback);
+appData.start();
 
 // ______________________ Мусорный блок _________________________
 
-console.log(showTypeOf(title));
-console.log(showTypeOf(screens));
-console.log(showTypeOf(screenPrice));
-console.log(showTypeOf(adaptive));
-
-console.log(screens)
-
-console.log(allServicesPrice);
-console.log(fullPrice);
-console.log(servicePercentPrice);
-console.log(getSales(fullPrice));
