@@ -2,6 +2,33 @@
 
 // _______________ Блок объявления переменных __________________________
 
+const title = document.getElementsByTagName('h1')[0];
+const arrButtons = document.getElementsByClassName('handler_btn');
+const addButton = document.querySelector('.screen-btn');
+const allItems = document.querySelectorAll('.other-items');
+const inputRange = document.querySelector('.rollback input');
+const rangeValue = document.querySelector('.rollback .range-value');
+const allTotalInput = document.getElementsByClassName('total-input');
+const totalInput = [];
+for (let i = 0; i < allTotalInput.length; i++) {
+    totalInput.push(allTotalInput[i]);
+}
+let blockScreen = document.querySelectorAll('.screen');
+const itemsWithPercent = [];
+const itemsWithNumber = [];
+allItems.forEach(item => {
+  if (item.classList.contains('percent')) {
+    itemsWithPercent.push(item);
+  }
+  if (item.classList.contains('number')) {
+    itemsWithNumber.push(item);
+  }
+});
+
+
+
+
+
 // _____________________ Блок описания функций ______________________________
 
 const appData = {
@@ -121,9 +148,7 @@ function getTitle(str) {
 
 // __________________________ Функциональный блок __________________________
 
-appData.start();
+// appData.start();
 
 
 // ______________________ Мусорный блок _________________________
-
-console.log(appData.services)
