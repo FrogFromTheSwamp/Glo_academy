@@ -152,3 +152,27 @@ function getTitle(str) {
 
 
 // ______________________ Мусорный блок _________________________
+const workTasks = ['Ответить на письма', 'Подготовить презентацию'];
+const homeTasks = ['Купить продукты', 'Починить кран'];
+const allTasks = workTasks.concat(homeTasks);
+console.log(allTasks); // Ожидаемый результат: ['Ответить на письма', 'Подготовить презентацию', 'Купить продукты', 'Починить кран']
+
+const comments = ['Крутой пост!', 'Согласен!', 'Интересно', 'Спасибо за инфу', 'Продолжай в том же духе'];
+const lastThreeComments = comments.slice(comments.length - 3, comments.length)
+console.log(lastThreeComments); // Ожидаемый результат: ['Интересно', 'Спасибо за инфу', 'Продолжай в том же духе']
+
+const users = [
+  { id: 1, name: 'Bob' },
+  { id: 2, name: 'Alice' },
+  { id: 3, name: 'Charlie' }
+];
+const user = users.find(function(item, index, array) {
+    return item.name == 'Alice';
+})
+console.log(user); // Ожидаемый результат: { id: 2, name: 'Alice' }
+
+const tasks = ['Купить продукты', 'Сходить в спортзал', 'Позвонить другу'];
+const index = tasks.findIndex(function(item) {
+    return item == 'Сходить в спортзал'
+})
+console.log(index); // Ожидаемый результат: 1
