@@ -5,29 +5,27 @@
 const title = document.getElementsByTagName('h1')[0];
 const arrButtons = document.getElementsByClassName('handler_btn');
 const addButton = document.querySelector('.screen-btn');
+const startButton = document.querySelector('#start');
+const resetButton = document.querySelector('#reset');
 const allItems = document.querySelectorAll('.other-items');
-const inputRange = document.querySelector('.rollback input');
-const rangeValue = document.querySelector('.rollback .range-value');
+const inputRangeRollback = document.querySelector('.rollback input');
+const rangeValueRollback = document.querySelector('.rollback .range-value');
 const allTotalInput = document.getElementsByClassName('total-input');
+const otherItemsPercent = document.querySelectorAll('.other-items.percent');
+const otherItemsNumber = document.querySelectorAll('.other-items.number');
+
+const total = document.querySelectorAll('.total-input')[0];
+const totalCount = document.querySelectorAll('.total-input')[1];
+const totalCountOther = document.querySelectorAll('.total-input')[2];
+const fuulTotalCount = document.querySelectorAll('.total-input')[3];
+const totalCountRollback = document.querySelectorAll('.total-input')[4];
+
+
+let blockScreen = document.querySelectorAll('.screen');
 const totalInput = [];
 for (let i = 0; i < allTotalInput.length; i++) {
     totalInput.push(allTotalInput[i]);
 }
-let blockScreen = document.querySelectorAll('.screen');
-const itemsWithPercent = [];
-const itemsWithNumber = [];
-allItems.forEach(item => {
-  if (item.classList.contains('percent')) {
-    itemsWithPercent.push(item);
-  }
-  if (item.classList.contains('number')) {
-    itemsWithNumber.push(item);
-  }
-});
-
-
-
-
 
 // _____________________ Блок описания функций ______________________________
 
@@ -35,89 +33,247 @@ const appData = {
     title: " ",
     screens: [],
     screenPrice: 0,
-    rollback: 10, 
+    rollback: 0, 
     fullPrice: 0,
+    fullPriceRollback: 0,
     adaptive: true,
-    services: {},
+    servicesPercent: {},
+    servicesNumber: {},
     additionalServicesPrice: 0,
-    allServicesPrice: 0,
+    servicesPricePercent: 0,
+    servicesPriceNumber: 0,
     servicePercentPrice: 0,
+    countScreens: 0,
+
+    init: function() {
+        this.addTitle();
+        this.addRollback();
+        startButton.disabled = true;
+        this.addEventListenersToScreens(); 
+        this.checkScreens();
+        startButton.addEventListener('click', () => this.start());
+        addButton.addEventListener('click', () => this.addScreenBlock());
+    },
+
+    addScreenBlock: function() {
+        blockScreen = document.querySelectorAll('.screen');
+        const cloneScreen = blockScreen[0].cloneNode(true);
+        cloneScreen.querySelector('input').value = '';
+        blockScreen[blockScreen.length-1].after(cloneScreen);
+
+        this.addEventListenersToScreens();
+        this.checkScreens();
+    },
+
+    addTitle: function() {
+        document.title = title.textContent;
+    },
+
+    reset: function() {
+        startButton.style.display = 'block';
+        resetButton.style.display = 'none';
+        addButton.disabled = false;
+        this.addScreensReset();
+        this.servicesReset();
+        this.rollbackReset();
+        this.showResultReset();
+    },
 
     start: function() {
-        this.asking();
+        startButton.style.display = 'none';
+        resetButton.style.display = 'block';
+        addButton.disabled = true;
+        resetButton.addEventListener('click', () => this.reset());
+        this.addScreens();
+        this.addServices();
         this.addPrices();
-        this.getFullPrice();
-        this.getServicePercentPrices();
-        console.log(this.getSales());
-        this.logger();
+        this.showResult();
     },
 
-    asking: function() {
-        do {
-            appData.title = prompt('Как называется проект?', 'Project Title');
-        } while (!isText(this.title));
-
-        appData.title = getTitle(appData.title);
-        appData.adaptive = !!prompt('Нужен ли адаптив на сайте?', 'true');
-
-        for (let i = 1; i < 3; i++) {
-            let name;
-            let price = 0;
-
-            do {
-                name = prompt('Какие типы экранов нужно разработать?', 'Mobile');
-            } while (!isText(name));
-
-            do {
-                price = +prompt('Сколько будет стоить данная работа?', 20000);
-            } while (!isNumber(price));
-
-            appData.screens.push({id: i, name: name, price: price});
-        }
-
-        for (let i = 1; i < 3; i++) {
-            let name;
-            let price = 0;
-            
-            do {
-                name = prompt('Нужна ли дополнительная услуга?', 'Кроссбраузерность');
-            } while (!isText(name));
-
-            do {
-                price = +prompt('Сколько будет стоить данная услуга?', 800);
-            } while (!isNumber(price));
-
-            appData.services[`${name}${i}`] = price;        
-        }
+    showResultReset: function() {
+        total.value = 0;
+        this.screenPrice = 0;
+        fuulTotalCount.value = 0;
+        this.fullPrice = 0;
+        totalCountOther.value = 0;
+        this.servicesPriceNumber = 0;
+        this.servicesPricePercent = 0;
+        totalCountRollback.value = 0;
+        this.fullPriceRollback = 0
+        totalCount.value = 0;
+        this.countScreens = 0;
     },
 
+    rollbackReset: function() {
+        inputRangeRollback.value = 0;
+        inputRangeRollback.disabled = false;
+        rangeValueRollback.textContent = 0;
+        this.rollback = 0;
+    },
+
+    servicesReset: function() {
+        otherItemsPercent.forEach(function(item) {
+            const check = item.querySelector('input[type=checkbox]');
+            const input = item.querySelector('input[type=text]');
+            check.checked = false;
+            check.disabled = false;
+        }, this)
+
+        otherItemsNumber.forEach(function(item) {
+            const check = item.querySelector('input[type=checkbox]');
+            const input = item.querySelector('input[type=text]');
+            check.checked = false;
+            check.disabled = false;
+        }, this)
+        document.querySelector('.cms').querySelector('input[type=checkbox]').disabled = false;
+        document.querySelector('.cms').querySelector('input[type=checkbox]').checked = false;
+        this.servicesNumber = {};
+        this.servicesPercent = {};
+    },
+
+    addEventListenersToScreens: function() {
+        const screens = document.querySelectorAll('.screen');
+        screens.forEach(function(screen) {
+            const select = screen.querySelector('select');
+            const input = screen.querySelector('input');
+
+            select.removeEventListener('change', () => this.checkScreens());
+            input.removeEventListener('input', () => this.checkScreens());
+
+            select.addEventListener('change', () => this.checkScreens());
+            input.addEventListener('input', () => this.checkScreens());
+        }, this);
+    },
+
+    checkScreens: function() {
+        const screens = document.querySelectorAll('.screen');
+        let allValid = screens.length > 0;
+
+        screens.forEach(function(screen) {
+            const select = screen.querySelector('select');
+            const input = screen.querySelector('input');
+            const quantity = Number(input.value.trim());
+
+            if (select.value === '' || select.value === 'Тип экранов' || isNaN(quantity) || quantity <= 0) {
+                allValid = false;
+            }
+        });
+
+        startButton.disabled = !allValid; 
+    },
+
+    addScreens: function() {
+        this.screens = [];
+        blockScreen = document.querySelectorAll('.screen');
+        blockScreen.forEach(function(screen, index){
+            const select = screen.querySelector('select');
+            const input = screen.querySelector('input');
+            const selectName = select.options[select.selectedIndex].textContent;
+            this.screens.push({
+                id: index,
+                name: selectName,
+                price: +select.value * +input.value,
+                count: +input.value
+            })
+            select.disabled = true;
+            input.disabled = true;
+        }, this)
+    },
+
+    addScreensReset: function() {
+        this.screens = [];
+        blockScreen = document.querySelectorAll('.screen');
+        blockScreen.forEach(function(screen, index){
+            if (index == 0) {
+                const select = screen.querySelector('select');
+                const input = screen.querySelector('input');
+                select[0].selected = true;
+                input.value = '';
+                input.placeholder = 'Количество экранов';
+                select.disabled = false;
+                input.disabled = false;
+            } else {
+                screen.remove();
+            }
+        }, this)
+    },
+
+    
+    addServices: function() {
+        otherItemsPercent.forEach(function(item) {
+            const check = item.querySelector('input[type=checkbox]');
+            const label = item.querySelector('label');
+            const input = item.querySelector('input[type=text]');
+            if (check.checked) {
+                this.servicesPercent[label.textContent] = +input.value;
+            }
+            check.disabled = true;
+            input.disabled = true;
+        }, this)
+
+        otherItemsNumber.forEach(function(item) {
+            const check = item.querySelector('input[type=checkbox]');
+            const label = item.querySelector('label');
+            const input = item.querySelector('input[type=text]');
+            if (check.checked) {
+                this.servicesNumber[label.textContent] = +input.value;
+            }
+            check.disabled = true;
+            input.disabled = true;
+        }, this)
+        document.querySelector('.cms').querySelector('input[type=checkbox]').disabled = true;
+    },
+
+    showResult: function() {
+        total.value = this.screenPrice;
+        fuulTotalCount.value = this.fullPrice;
+        totalCountOther.value = this.servicesPricePercent + this.servicesPriceNumber;
+        totalCountRollback.value = this.fullPriceRollback;
+        totalCount.value = this.countScreens;
+    },
+
+    addRollback: function() {
+        inputRangeRollback.addEventListener('input', () => {
+            this.rollback = inputRangeRollback.value;
+            rangeValueRollback.textContent = inputRangeRollback.value;
+        })
+    },
+    
     addPrices: function() {
-        appData.screenPrice = appData.screens.reduce(function(sum, i) {
+        this.servicesPriceNumber = 0;
+        this.servicesPricePercent = 0;
+        this.screenPrice = this.screens.reduce(function(sum, i) {
             return sum += i.price;
         }, 0)
-        
-        appData.allServicesPrice = 0;
-        for (let key in appData.services) {
-            appData.allServicesPrice += appData.services[key]
-        }
-    },
 
-    getFullPrice: function() {
-        appData.fullPrice = appData.screenPrice + appData.allServicesPrice
-        return appData.fullPrice
+        this.countScreens = this.screens.reduce(function(sum, i) {
+            return sum += i.count;
+        }, 0)
+        
+        for (let key in this.servicesNumber) {
+            this.servicesPriceNumber += this.servicesNumber[key]
+        }
+
+        for (let key in this.servicesPercent) {
+            this.servicesPricePercent += this.screenPrice * (this.servicesPercent[key] / 100)
+        }
+
+        this.fullPrice = this.screenPrice + this.servicesPricePercent + this.servicesPriceNumber;
+        this.fullPriceRollback = this.fullPrice - (this.fullPrice * this.rollback/100)
+        inputRangeRollback.disabled = true;
     },
 
     getServicePercentPrices: function () {
-        appData.servicePercentPrice = Math.ceil(appData.fullPrice - (appData.fullPrice * (appData.rollback/100)));
-        return Math.ceil(appData.fullPrice - (appData.fullPrice * (appData.rollback/100)));
+        this.servicePercentPrice = Math.ceil(this.fullPrice - (this.fullPrice * (this.rollback/100)));
+        return Math.ceil(this.fullPrice - (this.fullPrice * (this.rollback/100)));
     },
 
     getSales: function () {
-        if (appData.fullPrice >= 30000) {
+        if (this.fullPrice >= 30000) {
             return 'Скидка 10%'
-        } else if (appData.fullPrice >= 15000 && appData.fullPrice < 30000) {
+        } else if (this.fullPrice >= 15000 && this.fullPrice < 30000) {
             return "Скидка 5%"
-        } else if (appData.fullPrice < 15000 && appData.fullPrice > 0) {
+        } else if (this.fullPrice < 15000 && this.fullPrice > 0) {
             return 'Скидка не предусмотрена'
         } else {
             return 'Что то пошло не так'
@@ -125,54 +281,26 @@ const appData = {
     },
 
     logger: function() {
-        for (let key in appData) {
-            console.log(`${key}: ${appData[key]}`)
+        for (let key in this) {
+            console.log(`${key}: ${this[key]}`)
         }
         console.log(this.screens)
     }
 }
 
-const isNumber = function(num) {
-    return !isNaN(num) && isFinite(num)
-}
-
-const isText = function(str) {
+const isText = (str) => {
     str = str.trim();
     return str.length > 0 && str.toLowerCase() !== str.toUpperCase();
 }
 
-function getTitle(str) {
+const getTitle = (str) => {
     str = str.trimStart();
     return str[0].toUpperCase() + str.slice(1).toLowerCase()
 }
 
 // __________________________ Функциональный блок __________________________
 
-// appData.start();
+appData.init();
 
 
 // ______________________ Мусорный блок _________________________
-const workTasks = ['Ответить на письма', 'Подготовить презентацию'];
-const homeTasks = ['Купить продукты', 'Починить кран'];
-const allTasks = workTasks.concat(homeTasks);
-console.log(allTasks); // Ожидаемый результат: ['Ответить на письма', 'Подготовить презентацию', 'Купить продукты', 'Починить кран']
-
-const comments = ['Крутой пост!', 'Согласен!', 'Интересно', 'Спасибо за инфу', 'Продолжай в том же духе'];
-const lastThreeComments = comments.slice(comments.length - 3, comments.length)
-console.log(lastThreeComments); // Ожидаемый результат: ['Интересно', 'Спасибо за инфу', 'Продолжай в том же духе']
-
-const users = [
-  { id: 1, name: 'Bob' },
-  { id: 2, name: 'Alice' },
-  { id: 3, name: 'Charlie' }
-];
-const user = users.find(function(item, index, array) {
-    return item.name == 'Alice';
-})
-console.log(user); // Ожидаемый результат: { id: 2, name: 'Alice' }
-
-const tasks = ['Купить продукты', 'Сходить в спортзал', 'Позвонить другу'];
-const index = tasks.findIndex(function(item) {
-    return item == 'Сходить в спортзал'
-})
-console.log(index); // Ожидаемый результат: 1
